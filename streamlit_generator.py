@@ -73,14 +73,17 @@ st.markdown("""
 
 def calculate_otp(time_slice: int) -> tuple:
     """
-    Calculate OTP using recurrence relation with CONSTANT seed
+    Calculate OTP using recurrence relation with a TIME-DEPENDENT seed
     Returns: (otp_string, x_next_value, calculation_details)
     """
-    # ALWAYS use the same initial seed - this is critical!
-    seed = config.seed
-    
+    # --- SOLUTION ---
+    # The seed for the calculation MUST change with the time_slice
+    # This introduces the non-linear t^2 term needed for security
+    time_dependent_seed = config.seed + time_slice
+    # --- END SOLUTION ---
+
     # Recurrence relation: X_(n+1) = (a * X_n^2 + b * t + c) mod m
-    x_squared = seed ** 2
+    x_squared = time_dependent_seed ** 2  # Use the new time-dependent seed
     x_next = (config.a * x_squared + config.b * time_slice + config.c) % config.m
     
     # Generate 6-digit OTP
@@ -89,7 +92,7 @@ def calculate_otp(time_slice: int) -> tuple:
     
     # Return calculation details for display
     calc_details = {
-        'seed': seed,
+        'seed': time_dependent_seed, # Report the seed that was actually used
         'x_squared': x_squared,
         'term1': config.a * x_squared,
         'term2': config.b * time_slice,

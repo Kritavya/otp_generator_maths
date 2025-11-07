@@ -370,7 +370,11 @@ def main():
         st.markdown("### 📋 Sample Calculation for Current Time Slice")
         st.info("💡 This shows how OTP is calculated for the current time slice")
         
-        sample_seed = config.seed
+        # --- SOLUTION ---
+        # The sample seed MUST also be time-dependent
+        sample_seed = config.seed + time_slice
+        # --- END SOLUTION ---
+
         x_squared = sample_seed ** 2
         term1 = config.a * x_squared
         term2 = config.b * time_slice
@@ -380,21 +384,24 @@ def main():
         otp_value = x_next % config.otp_modulus
         
         calc_text = f"""
-Step 1: Square the seed
+Step 1: Calculate time-dependent seed
+  Seed = {config.seed:,} (initial) + {time_slice} (time) = {sample_seed:,}
+
+Step 2: Square the time-dependent seed
   X_n² = {sample_seed:,}² = {x_squared:,}
 
-Step 2: Calculate terms
+Step 3: Calculate terms
   a × X_n² = {config.a} × {x_squared:,} = {term1:,}
   b × t = {config.b} × {time_slice} = {term2:,}
   c = {config.c}
 
-Step 3: Sum all terms
+Step 4: Sum all terms
   Sum = {term1:,} + {term2:,} + {term3} = {sum_before_mod:,}
 
-Step 4: Apply modulus m
+Step 5: Apply modulus m
   X_(n+1) = {sum_before_mod:,} mod {config.m:,} = {x_next:,}
 
-Step 5: Generate 6-digit OTP
+Step 6: Generate 6-digit OTP
   OTP = {x_next:,} mod {config.otp_modulus:,} = {otp_value:06d}
         """
         st.code(calc_text)
